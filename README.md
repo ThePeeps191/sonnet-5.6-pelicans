@@ -10,6 +10,52 @@ Everything is generated in code at load time. There are **no models, images, HDR
 audio files** in the project. The only outside dependency is Three.js and its addons,
 loaded from jsDelivr.
 
+## How it was made
+
+Built on 27 November 2026 by **Claude Sonnet 5.5** (`claude-sonnet-5-5`) in Claude Code,
+at `xhigh` effort.
+
+### The prompt
+
+> Using Three.js, build a beautiful scene of a pelican riding a pelican.
+>
+> The one firm rule: everything has to be made in code. Build every model from geometry, write every texture procedurally (canvas, shaders or noise) and generate the environment too. Don't load any external models, images or HDRIs. You can split it across as many files as you like, and pulling in Three.js and its addons from a CDN or npm is fine. As beautiful and amazing as you can. Work entirely within the current folder
+
+That was the only message typed during the build. The session log also records one
+interrupt about 22 minutes in. Work resumed a second later with no new instructions.
+
+### Time and tokens
+
+**Time:** 59 minutes of wall-clock time, from sending the prompt to the finished, tested
+scene.
+
+| Tokens | Claude Sonnet 5.5 (builder) | Claude Fable 5.2 (reviewer) |
+| --- | ---: | ---: |
+| Input, not cached | 176 | 762,455 |
+| Cache writes | 984,115 | 0 |
+| Cache reads | 32,959,330 | 0 |
+| Output, including thinking | 404,027 | 14,227 |
+| **Total** | **34,347,648** | **776,682** |
+
+**Combined: 35,124,330 tokens.** About 94% of these are cache reads, because each step
+re-reads the conversation so far from the cache. Without cache reads, the total is
+2,165,000 tokens.
+
+**The reviewer:** Sonnet 5.5 didn't work entirely alone. It consulted Claude Fable 5.2, a
+stronger reviewer model, three times: once about the plan and twice near the end. The
+reviewer gave written feedback only and edited no files, but it did shape the result. For
+example, it flagged blocky water and stair-stepped wing feathers, which were then reworked.
+
+**Output:** 6,439 lines of code, made up of 25 JavaScript modules, `index.html` and a
+small server.
+
+<sub>Figures come from Claude Code's session logs, counting each response once. The log
+didn't capture the interrupted response's output count, so that comes from Claude Code's
+saved cost record. A fourth review request never returned and has no recorded usage. The
+table also leaves out Claude Code's small background use of Claude Haiku 5.5 (about 1,300
+tokens in that cost record, which stops at the interrupt). Later work (publishing the
+project and writing this section) isn't counted.</sub>
+
 ## Run it
 
 ```bash
