@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>The Long Glide — a pelican riding a pelican</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root { --ink: #fff6ea; --soft: rgba(255, 246, 234, 0.66); --glass: rgba(22, 20, 30, 0.34); --line: rgba(255, 238, 214, 0.17); }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #0c1018; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+
+    #loading { position: fixed; inset: 0; z-index: 10; display: grid; place-content: center; justify-items: center; gap: 18px;
+      background: radial-gradient(120% 90% at 30% 80%, #5a3440 0%, #221d33 46%, #0c1018 100%); transition: opacity 0.9s ease, visibility 0.9s; }
+    #loading.done { opacity: 0; visibility: hidden; }
+    #loading h2 { margin: 0; font: italic 400 clamp(28px, 4.4vw, 46px)/1.1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+    #loading p { margin: 0; color: var(--soft); font-size: 13px; letter-spacing: 0.06em; min-height: 1.3em; }
+    .track { width: min(260px, 60vw); height: 2px; background: rgba(255, 255, 255, 0.12); overflow: hidden; border-radius: 2px; }
+    #loading-bar { height: 100%; background: linear-gradient(90deg, #e8873f, #ffd79a); transform-origin: left; transform: scaleX(0); transition: transform 0.4s ease; }
+    #loading.failed .track { display: none; }
+
+    #hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; transition: opacity 0.8s ease; }
+    #hud.hidden { opacity: 0 !important; visibility: hidden; }
+    header { position: absolute; top: calc(22px + env(safe-area-inset-top)); left: 28px; text-shadow: 0 1px 14px rgba(20, 8, 4, 0.55); }
+    header h1 { margin: 0; font: italic 400 clamp(24px, 3vw, 38px)/1.05 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: 0.005em; }
+    header p { margin: 5px 0 0 2px; font-size: 10.5px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--soft); }
+    nav { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px);
+      display: flex; flex-direction: column; align-items: center; gap: 8px; transition: opacity 0.8s ease; }
+    .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .group { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; padding: 4px; border-radius: 22px; background: var(--glass);
+      border: 1px solid var(--line); backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3); pointer-events: auto; }
+    button { appearance: none; border: 0; background: transparent; color: var(--soft); font: 500 12px/1 inherit; font-family: inherit; letter-spacing: 0.02em;
+      padding: 8px 12px; border-radius: 999px; cursor: pointer; transition: background 0.2s, color 0.2s; white-space: nowrap; }
+    button:hover { color: var(--ink); background: rgba(255, 240, 220, 0.12); }
+    button:focus-visible { outline: 2px solid #ffd79a; outline-offset: 1px; }
+    button.active { color: #2a160c; background: linear-gradient(180deg, #ffe4bd, #f4b874); }
+    .keys { position: absolute; top: calc(30px + env(safe-area-inset-top)); right: 28px; text-align: right; font-size: 11px; line-height: 1.85; color: var(--soft);
+      text-shadow: 0 1px 10px rgba(20, 8, 4, 0.7); transition: opacity 0.8s ease; }
+    kbd { font: 600 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace; border: 1px solid var(--line); border-radius: 4px; padding: 2px 5px; margin-left: 6px; color: var(--ink); background: var(--glass); }
+    #hud.idle nav, #hud.idle .keys { opacity: 0; }
+    #hud.idle nav .group { pointer-events: none; }
+    @media (max-width: 1080px), (max-aspect-ratio: 5/4) { .keys { display: none; } }
+    @media (max-width: 860px) { button { padding: 7px 9px; font-size: 11px; } header { left: 18px; } }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="loading" role="status">
+    <h2>The Long Glide</h2>
+    <p id="loading-label">Unfolding wings…</p>
+    <div class="track"><div id="loading-bar"></div></div>
+  </div>
+
+  <div id="hud">
+    <header>
+      <h1>The Long Glide</h1>
+      <p>A pelican riding a pelican</p>
+    </header>
+    <div class="keys">
+      Drag to orbit · scroll to zoom<br />
+      Shots<kbd>1–8</kbd><br />
+      Tour<kbd>T</kbd><br />
+      Time of day<kbd>N</kbd><br />
+      Wave<kbd>W</kbd><br />
+      Leaping fish<kbd>F</kbd><br />
+      Pause<kbd>space</kbd><br />
+      Hide interface<kbd>H</kbd>
+    </div>
+    <nav aria-label="Scene controls">
+      <div class="row">
+        <div class="group" id="shots"><button type="button" id="tour" title="Key T">▶ Tour</button></div>
+      </div>
+      <div class="row">
+        <div class="group" id="times"></div>
+        <div class="group">
+          <button type="button" id="wave" title="Key W">Wave</button>
+          <button type="button" id="fish" title="Key F">Fish!</button>
+          <button type="button" id="pause" title="Space">Pause</button>
+        </div>
+      </div>
+    </nav>
+  </div>
+
+  <noscript>This scene needs JavaScript and WebGL 2.</noscript>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "the-long-glide",
+  "version": "1.0.0",
+  "description": "A pelican riding a pelican — a procedurally generated Three.js scene.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node serve.mjs"
+  }
+}
